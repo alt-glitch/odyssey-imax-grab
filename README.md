@@ -42,3 +42,21 @@ VIRTUAL_ENV="$PWD/odyssey-imax-grab/scripts/odyssey-venv" uv pip install Pillow
 ```
 
 See `odyssey-imax-grab/SKILL.md` for the full Hermes workflow.
+
+## Install note (security scan)
+
+Hermes' skill scanner is conservative on community skills and will flag this one
+as `CAUTION` and ask you to confirm with `--force`. The findings are false
+positives on legitimate code:
+
+- `monitor_cron.py` sets an env var (`_ODYSSEY_IMAX_GRAB_REEXEC`) to guard a
+  one-time re-exec into the Pillow venv — not exfiltration.
+- `fandango_lib.py` uses `subprocess.run` to `curl` Fandango's public napi.
+- `SKILL.md` / `setup.py` reference `uv venv` + `uv pip install Pillow` for the
+  optional PNG renderer.
+
+Install with:
+
+```bash
+hermes skills install alt-glitch/odyssey-imax-grab/odyssey-imax-grab --force
+```
