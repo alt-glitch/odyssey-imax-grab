@@ -1,0 +1,6 @@
+odyssey-imax-grab/scripts/odyssey-venv/
+**/__pycache__/
+*.pyc
+state.json
+seatmap.png
+config.json
