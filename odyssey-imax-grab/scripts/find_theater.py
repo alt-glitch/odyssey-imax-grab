@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -17,6 +18,26 @@ TMS_HINT = (
     "the URL slug: for example, .../amc-metreon-16-aanem/... means chain AMC "
     "and TMS AANEM. See references/browseruse-fallback.md."
 )
+
+
+def hinted_chain(query: str) -> str | None:
+    m = re.fullmatch(r"(?P<chain>[A-Za-z]+):[A-Za-z0-9]{4,8}", query.strip())
+    return m.group("chain").upper() if m else None
+
+
+def warn_chain_mismatch(query: str, candidates: list[fl.TheaterCandidate]) -> None:
+    expected = hinted_chain(query)
+    if not expected:
+        return
+    for cand in candidates:
+        actual = cand.chain.upper()
+        if actual != expected:
+            print(
+                f"WARNING: hinted chain {expected} but Fandango returned {actual} "
+                f"for TMS {cand.theater_tms}. Verify the theater URL slug or network "
+                "showtimes request before using this config.",
+                file=sys.stderr,
+            )
 
 
 def main() -> None:
@@ -33,6 +54,7 @@ def main() -> None:
     args = p.parse_args()
 
     candidates = fl.discover_theaters(args.query, sample_date=args.sample_date)
+    warn_chain_mismatch(args.query, candidates)
     if args.json:
         if not candidates:
             print(TMS_HINT, file=sys.stderr)

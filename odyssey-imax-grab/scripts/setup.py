@@ -155,14 +155,30 @@ def main() -> None:
         return
 
     path = fl.save_config(cfg, args.config)
-    script = SCRIPT_DIR / "monitor_cron.py"
+    cron_dir = Path("~/.hermes/scripts").expanduser()
     print(f"Wrote {path}")
     print("")
-    print("Create the Hermes cron with no_agent delivery, for example:")
-    print(f"cronjob create --no-agent --schedule '*/10 * * * *' -- {script} --config {path}")
+    print("Install the cron scripts under ~/.hermes/scripts/ so hermes --script can run them:")
+    print("mkdir -p ~/.hermes/scripts")
+    print(
+        "cp "
+        f"{SCRIPT_DIR / 'monitor_cron.py'} "
+        f"{SCRIPT_DIR / 'fandango_lib.py'} "
+        f"{SCRIPT_DIR / 'seatmap_render.py'} "
+        "~/.hermes/scripts/"
+    )
     print("")
-    print("Install Pillow for PNG rendering if needed:")
-    print(f"uv venv {SCRIPT_DIR / 'odyssey-venv'} && VIRTUAL_ENV={SCRIPT_DIR / 'odyssey-venv'} uv pip install Pillow")
+    print("Install Pillow in the copied script venv for PNG rendering:")
+    print(f"uv venv {cron_dir / 'odyssey-venv'}")
+    print(f"VIRTUAL_ENV={cron_dir / 'odyssey-venv'} uv pip install Pillow")
+    print("")
+    print("Create the Hermes cron with no_agent delivery, for example:")
+    print(
+        "hermes cron create '*/10 * * * *' --no-agent --script monitor_cron.py "
+        "--deliver telegram:<chat_id> --name odyssey-seatwatch"
+    )
+    print("")
+    print(f"monitor_cron.py defaults to {fl.DEFAULT_CONFIG_PATH}; no --config is passed by Hermes cron.")
 
 
 if __name__ == "__main__":

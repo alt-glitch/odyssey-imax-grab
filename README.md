@@ -10,6 +10,15 @@ hermes skills install alt-glitch/odyssey-imax-grab/odyssey-imax-grab
 
 The proven starting point monitored The Odyssey in IMAX 70mm at AMC Metreon 16, but the skill is config-driven and can be used for other Fandango theaters, movies, formats, and date windows.
 
+After install, run commands from the installed skill directory:
+
+```bash
+SKILL_DIR="$HOME/.hermes/skills/alt-glitch/odyssey-imax-grab"
+cd "$SKILL_DIR"
+```
+
+For a checkout of this repository, use `SKILL_DIR="$PWD/odyssey-imax-grab"` from the repository root, or `cd odyssey-imax-grab` before running the `scripts/...` commands below.
+
 ## Layout
 
 ```text
@@ -30,33 +39,20 @@ Core scripts:
 ## Quick Smoke Test
 
 ```bash
-python odyssey-imax-grab/scripts/find_theater.py AMC:AANEM --sample-date 2026-07-25
-python odyssey-imax-grab/scripts/setup.py --questions
+python scripts/find_theater.py AMC:AANEM --sample-date 2026-07-25
+python scripts/setup.py --questions
 ```
 
-For PNG rendering:
+For a Hermes cron, copy the runtime scripts to the cron script directory, create the sibling Pillow venv there, and use the real `hermes cron create` syntax:
 
 ```bash
-uv venv odyssey-imax-grab/scripts/odyssey-venv
-VIRTUAL_ENV="$PWD/odyssey-imax-grab/scripts/odyssey-venv" uv pip install Pillow
+mkdir -p ~/.hermes/scripts
+cp scripts/monitor_cron.py scripts/fandango_lib.py scripts/seatmap_render.py ~/.hermes/scripts/
+uv venv ~/.hermes/scripts/odyssey-venv
+VIRTUAL_ENV="$HOME/.hermes/scripts/odyssey-venv" uv pip install Pillow
+hermes cron create '*/10 * * * *' --no-agent --script monitor_cron.py --deliver telegram:<chat_id> --name odyssey-seatwatch
 ```
+
+`monitor_cron.py` defaults to `~/.hermes/odyssey-imax-grab/config.json`, so the Hermes `--script` cron does not need command arguments.
 
 See `odyssey-imax-grab/SKILL.md` for the full Hermes workflow.
-
-## Install note (security scan)
-
-Hermes' skill scanner is conservative on community skills and will flag this one
-as `CAUTION` and ask you to confirm with `--force`. The findings are false
-positives on legitimate code:
-
-- `monitor_cron.py` sets an env var (`_ODYSSEY_IMAX_GRAB_REEXEC`) to guard a
-  one-time re-exec into the Pillow venv — not exfiltration.
-- `fandango_lib.py` uses `subprocess.run` to `curl` Fandango's public napi.
-- `SKILL.md` / `setup.py` reference `uv venv` + `uv pip install Pillow` for the
-  optional PNG renderer.
-
-Install with:
-
-```bash
-hermes skills install alt-glitch/odyssey-imax-grab/odyssey-imax-grab --force
-```

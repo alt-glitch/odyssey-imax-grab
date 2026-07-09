@@ -14,7 +14,7 @@ if not os.environ.get("_ODYSSEY_IMAX_GRAB_REEXEC"):
     try:
         import PIL  # noqa: F401
     except Exception:
-        if VENV_PY.exists() and Path(sys.executable).resolve() != VENV_PY.resolve():
+        if VENV_PY.exists():
             os.environ["_ODYSSEY_IMAX_GRAB_REEXEC"] = "1"
             os.execv(str(VENV_PY), [str(VENV_PY), str(Path(__file__).resolve()), *sys.argv[1:]])
 

@@ -6,7 +6,7 @@ The core showtime and seat-map endpoints are stable enough to keep using once yo
 
 ## If the User Does Not Know Their TMS
 
-Ask them to open `https://www.fandango.com/`, search for their theater, and open the theater page. Read the theater URL slug: for example, `.../amc-metreon-16-aanem/...` means `chain` is `AMC` and `theater_tms` is `AANEM`. If the slug alone is not enough, continue with the network-capture procedure below and look for the theater search XHR or the showtimes request.
+Ask them to open `https://www.fandango.com/`, search for their theater, and open the theater page. Read the theater URL slug: for example, `.../amc-metreon-16-aanem/...` means `chain` is `AMC` and `theater_tms` is `AANEM`. Do not rely on guessed TMS IDs: Fandango TMS IDs are global, and a guessed `CHAIN:TMS` can resolve to another chain's theater. If the slug alone is not enough, continue with the network-capture procedure below and look for the theater search XHR or the showtimes request.
 
 ## Goal
 
@@ -35,6 +35,8 @@ Optionally capture a search endpoint response and wire it into `parse_theater_se
 8. If the browser shows a search/autosuggest endpoint that returns theater candidates, save its URL, request headers, and a trimmed response sample.
 9. Add or update a parser branch in `parse_theater_search_adapter()` that maps the captured schema into `TheaterCandidate`.
 10. Run `find_theater.py '<same query>' --json` to confirm the adapter returns structured candidates.
+
+If `find_theater.py CHAIN:TMS` warns that Fandango returned a different `chainCode`, stop and re-check the real theater page slug or network request before generating config.
 
 ## Console Snippet
 
